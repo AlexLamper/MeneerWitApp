@@ -109,7 +109,7 @@ class _ConfigScreenState extends State<ConfigScreen> {
             const SizedBox(height: 16),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.only(right: 8),
+                padding: EdgeInsets.zero,
                 children: [
                   // ----- Player count -----
                   const SectionLabel('Aantal spelers'),
@@ -128,12 +128,82 @@ class _ConfigScreenState extends State<ConfigScreen> {
                     style: MwText.t(30, weight: MwText.bold),
                   ),
                   const SizedBox(height: 8),
-                  Slider(
-                    value: _count.toDouble(),
-                    min: 3,
-                    max: 10,
-                    divisions: 7,
-                    onChanged: (v) => _setCount(v.round()),
+                  SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: 14,
+                      activeTrackColor: p.primary,
+                      inactiveTrackColor: Colors.transparent,
+                      activeTickMarkColor:
+                          Colors.white.withValues(alpha: 0.85),
+                      inactiveTickMarkColor:
+                          p.mutedForeground.withValues(alpha: 0.5),
+                      tickMarkShape:
+                          const RoundSliderTickMarkShape(tickMarkRadius: 2.5),
+                      thumbColor: Colors.white,
+                      thumbShape: const _RingThumb(),
+                      overlayShape:
+                          const RoundSliderOverlayShape(overlayRadius: 15),
+                    ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // White track behind the slider so it stands out.
+                        Container(
+                          height: 14,
+                          margin: const EdgeInsets.symmetric(horizontal: 15),
+                          decoration: BoxDecoration(
+                            color: p.isDark ? p.secondary : Colors.white,
+                            borderRadius: BorderRadius.circular(MwRadius.full),
+                            border: Border.all(
+                              color: p.isDark
+                                  ? p.border
+                                  : Colors.black.withValues(alpha: 0.18),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.10),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Slider(
+                          value: _count.toDouble(),
+                          min: 3,
+                          max: 10,
+                          divisions: 7,
+                          onChanged: (v) => _setCount(v.round()),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      Text('3',
+                          style: MwText.t(12,
+                              weight: MwText.bold,
+                              color: p.mutedForeground)),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.swipe_rounded,
+                                size: 16, color: p.mutedForeground),
+                            const SizedBox(width: 6),
+                            Text('Sleep om te kiezen',
+                                style: MwText.t(12,
+                                    weight: MwText.medium,
+                                    color: p.mutedForeground)),
+                          ],
+                        ),
+                      ),
+                      Text('10',
+                          style: MwText.t(12,
+                              weight: MwText.bold,
+                              color: p.mutedForeground)),
+                    ],
                   ),
                   const SizedBox(height: 12),
                   // ----- Roles -----
@@ -318,5 +388,59 @@ class _RoleRow extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Slider thumb: white knob with a primary ring and a grip, so it reads as
+/// something to drag.
+class _RingThumb extends SliderComponentShape {
+  const _RingThumb();
+
+  static const _r = 15.0;
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) =>
+      const Size.fromRadius(_r);
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    final c = context.canvas;
+    final ring = sliderTheme.activeTrackColor ?? Colors.indigo;
+    c.drawCircle(
+      center + const Offset(0, 2),
+      _r,
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.25)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    );
+    c.drawCircle(center, _r, Paint()..color = Colors.white);
+    c.drawCircle(
+      center,
+      _r - 1.5,
+      Paint()
+        ..color = ring
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    final grip = Paint()
+      ..color = ring
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final dx in [-3.5, 0.0, 3.5]) {
+      c.drawLine(center + Offset(dx, -4), center + Offset(dx, 4), grip);
+    }
   }
 }

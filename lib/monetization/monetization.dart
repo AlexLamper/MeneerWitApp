@@ -10,6 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'ad_config.dart';
 
 const _kAdsRemoved = 'meneerwit_ads_removed';
+const _kGamesEnded = 'meneerwit_games_ended';
+
+/// The "remove ads" pop-up appears after the first game and then after
+/// every 5th game after that (games 1, 6, 11, ...).
+const kUpsellEvery = 5;
 
 /// Ads after every game + the one-time "zonder advertenties" purchase.
 ///
@@ -43,6 +48,10 @@ class Monetization extends ChangeNotifier {
   /// Shows the after-game interstitial (when there is one) and completes
   /// once the player may continue. Never throws and never blocks for long.
   Future<void> showAfterGameAd() async {}
+
+  /// Counts a finished game and says whether to offer "zonder advertenties"
+  /// now (first game, then every [kUpsellEvery] games).
+  bool registerGameEndAndShouldOffer() => false;
 
   Future<void> buyRemoveAds() async {}
 
@@ -157,6 +166,14 @@ class StoreMonetization extends Monetization {
         await _iap.completePurchase(p);
       }
     }
+  }
+
+  @override
+  bool registerGameEndAndShouldOffer() {
+    if (adsRemoved) return false;
+    final n = (_prefs.getInt(_kGamesEnded) ?? 0) + 1;
+    _prefs.setInt(_kGamesEnded, n);
+    return canPurchase && (n - 1) % kUpsellEvery == 0;
   }
 
   @override

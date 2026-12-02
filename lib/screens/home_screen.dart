@@ -3,7 +3,6 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../app_info.dart';
 import '../monetization/monetization.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -98,37 +97,11 @@ class HomeScreen extends StatelessWidget {
                             ),
                           ),
                           if (m.canPurchase) ...[
-                            const SizedBox(height: 12),
-                            TextButton(
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                    builder: (_) => const PremiumScreen()),
-                              ),
-                              child: Text(
-                                'Speel zonder advertenties - eenmalig ${m.price}',
-                                textAlign: TextAlign.center,
-                                style: MwText.t(
-                                  13,
-                                  weight: MwText.semibold,
-                                  color: p.mutedForeground,
-                                ).copyWith(
-                                    decoration: TextDecoration.underline),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 16),
+                            _RemoveAdsCard(price: m.price),
+                            const SizedBox(height: 8),
                           ] else
                             const SizedBox(height: 24),
-                          Text(
-                            'Versie $kAppVersion • Meneer Wit - Door Alex Lamper'
-                                .toUpperCase(),
-                            textAlign: TextAlign.center,
-                            style: MwText.t(
-                              10,
-                              weight: MwText.bold,
-                              tracking: 0.1,
-                              color: p.mutedForeground,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -180,7 +153,7 @@ class _BottomNav extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _NavItem(
-                    icon: Icons.menu_book_outlined,
+                    icon: Icons.checklist_rounded,
                     label: 'Regels',
                     onTap: () => _go(context, const RulesScreen()),
                   ),
@@ -240,7 +213,8 @@ class _NavItem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(MwRadius.xl),
                 boxShadow: mwShadowSm(),
               ),
-              child: Icon(icon, size: 20, color: p.primary),
+              child: Icon(icon,
+                  size: 22, color: p.isDark ? Colors.white : Colors.black),
             ),
             const SizedBox(height: 4),
             Text(
@@ -252,6 +226,71 @@ class _NavItem extends StatelessWidget {
                 color: p.mutedForeground,
               ),
             ),
+          ],
+        ),
+      ),
+      ),
+    );
+  }
+}
+
+/// Eye-catching but friendly offer under "Speel Nu".
+class _RemoveAdsCard extends StatelessWidget {
+  const _RemoveAdsCard({required this.price});
+
+  final String price;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    void open() => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const PremiumScreen()),
+        );
+    return MwPressable(
+      onTap: open,
+      scale: 0.97,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: open,
+        child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: p.primary.withValues(alpha: p.isDark ? 0.16 : 0.08),
+          borderRadius: BorderRadius.circular(MwRadius.x2),
+          border: Border.all(color: p.primary.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: p.primary,
+                borderRadius: BorderRadius.circular(MwRadius.xl),
+              ),
+              child: const Icon(Icons.block_rounded,
+                  size: 20, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Nooit meer advertenties',
+                    style: MwText.t(14, weight: MwText.black),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Eenmalig $price • geen abonnement',
+                    style: MwText.t(12,
+                        weight: MwText.medium, color: p.mutedForeground),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: p.primary),
           ],
         ),
       ),

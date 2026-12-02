@@ -138,3 +138,86 @@ class PremiumScreen extends StatelessWidget {
     );
   }
 }
+
+/// Pop-up offered after an ad: one-time purchase to remove all ads.
+Future<void> showRemoveAdsDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) {
+      final p = ctx.palette;
+      final m = ctx.watch<Monetization>();
+      if (m.adsRemoved) {
+        // Purchase completed while the dialog was open.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (ctx.mounted && Navigator.of(ctx).canPop()) {
+            Navigator.of(ctx).pop();
+          }
+        });
+      }
+      return Dialog(
+        backgroundColor: p.card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MwRadius.x3),
+          side: BorderSide(color: p.border),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: p.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.block_rounded, size: 32, color: p.primary),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Genoeg van advertenties?',
+                textAlign: TextAlign.center,
+                style: MwText.t(22, weight: MwText.black),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Voor maar ${m.price} - eenmalig - verdwijnen alle '
+                'advertenties voor altijd. Geen abonnement.',
+                textAlign: TextAlign.center,
+                style: MwText.t(15, color: p.mutedForeground),
+              ),
+              if (m.message != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  m.message!,
+                  textAlign: TextAlign.center,
+                  style: MwText.t(13,
+                      weight: MwText.semibold, color: p.destructive),
+                ),
+              ],
+              const SizedBox(height: 20),
+              MwButton(
+                label: m.busy ? 'Even geduld...' : 'Verwijder advertenties',
+                height: 52,
+                fontSize: 16,
+                onTap: m.busy ? null : m.buyRemoveAds,
+              ),
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(
+                  'Misschien later',
+                  style: MwText.t(14,
+                      weight: MwText.semibold, color: p.mutedForeground),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}

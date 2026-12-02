@@ -31,6 +31,11 @@ class _FakeMonetization extends Monetization {
   Future<void> showAfterGameAd() async {
     if (!adsRemoved) adsShown++;
   }
+
+  int games = 0;
+
+  @override
+  bool registerGameEndAndShouldOffer() => !adsRemoved && (games++) % 5 == 0;
 }
 
 Future<void> _pumpApp(
@@ -124,10 +129,10 @@ void main() {
   testWidgets('home offers removing ads when the store has the product',
       (tester) async {
     await _pumpApp(tester, monetization: _FakeMonetization());
-    expect(find.textContaining('Speel zonder advertenties'), findsOneWidget);
+    expect(find.textContaining('Nooit meer advertenties'), findsOneWidget);
     expect(find.text('Gratis te spelen'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Speel zonder advertenties'));
+    await tester.tap(find.textContaining('Nooit meer advertenties'));
     await _settle(tester);
     expect(find.text('Koop voor €1,99'), findsOneWidget);
     expect(find.text('Aankoop herstellen'), findsOneWidget);
@@ -136,7 +141,7 @@ void main() {
   testWidgets('home hides the offer once ads are removed', (tester) async {
     await _pumpApp(tester,
         monetization: _FakeMonetization()..setAdsRemoved(true));
-    expect(find.textContaining('Speel zonder advertenties'), findsNothing);
+    expect(find.textContaining('Nooit meer advertenties'), findsNothing);
     expect(find.text('Zonder advertenties'), findsOneWidget);
   });
 
@@ -165,6 +170,13 @@ void main() {
       await tester.tap(find.text('Opnieuw spelen'));
       await _settle(tester);
       expect(m.adsShown, removed ? 0 : 1);
+      // First game: the one-time "remove ads" pop-up follows the ad.
+      expect(find.text('Genoeg van advertenties?'),
+          removed ? findsNothing : findsOneWidget);
+      if (!removed) {
+        await tester.tap(find.text('Misschien later'));
+        await _settle(tester);
+      }
       expect(find.text('Opnieuw spelen'), findsNothing);
     });
   }

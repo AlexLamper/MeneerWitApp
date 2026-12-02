@@ -526,9 +526,14 @@ class MwCircleButton extends StatelessWidget {
         width: 40,
         height: 40,
         child: Material(
-          color: p.secondary,
+          color: p.isDark ? p.secondary : Colors.white,
+          elevation: p.isDark ? 0 : 3,
+          shadowColor: Colors.black.withValues(alpha: 0.18),
           shape: CircleBorder(
-            side: BorderSide(color: p.border.withValues(alpha: 0.7)),
+            side: BorderSide(
+                color: p.isDark
+                    ? p.border.withValues(alpha: 0.7)
+                    : Colors.black.withValues(alpha: 0.15)),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(

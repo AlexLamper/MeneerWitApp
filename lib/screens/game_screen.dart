@@ -1579,8 +1579,13 @@ class _GameOverViewState extends State<_GameOverView> {
   Future<void> _continue(void Function() action) async {
     if (_continuing) return;
     setState(() => _continuing = true);
-    await context.read<Monetization>().showAfterGameAd();
+    final money = context.read<Monetization>();
+    await money.showAfterGameAd();
     if (!mounted) return;
+    if (money.registerGameEndAndShouldOffer()) {
+      await showRemoveAdsDialog(context);
+      if (!mounted) return;
+    }
     setState(() => _continuing = false);
     action();
   }
