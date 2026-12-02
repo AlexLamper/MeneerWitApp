@@ -15,8 +15,9 @@ class AdConfig {
   AdConfig._();
 
   // ---- Production interstitial ad unit IDs (AdMob → Apps → Ad units) ----
-  static const _androidInterstitial = '';
-  static const _iosInterstitial = '';
+  static const _androidInterstitial =
+      'ca-app-pub-5158083181827933/5041885056';
+  static const _iosInterstitial = 'ca-app-pub-5158083181827933/2296961350';
 
   // ---- Google's official test IDs ----
   static const _testAndroidInterstitial =
