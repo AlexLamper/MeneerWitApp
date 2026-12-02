@@ -3,8 +3,8 @@
 De gratis Nederlandse versie van **Undercover / Mister White** — nu als mobiele app.
 
 Meneer Wit is een party-spel van misleiding en deductie dat je lokaal (pass-and-play)
-op één telefoon speelt met 3 tot 10 spelers. Geen account, geen advertenties, geen
-betalingen — gewoon spelen. Dit is de native Flutter-app, gebaseerd op
+op één telefoon speelt met 3 tot 10 spelers. Geen account nodig en gratis te spelen:
+na elk spel komt een korte advertentie, die je eenmalig voor €1,99 kunt uitzetten. Dit is de native Flutter-app, gebaseerd op
 [www.meneerwit.com](https://www.meneerwit.com).
 
 ## Spelregels
@@ -30,7 +30,8 @@ wie eruit moet. Wie wint?
 - Eigen woorden gebruiken
 - Lokale ranglijst met scores per speler
 - Licht / donker / systeem thema
-- Volledig offline — geen internet, account of betaling nodig
+- Geen account nodig, speelbaar zonder internet
+- Advertentie na elk spel (AdMob, met AVG-toestemmingsmelding) — eenmalig €1,99 om uit te zetten
 
 ## Tech
 
@@ -38,6 +39,21 @@ wie eruit moet. Wie wint?
 - `provider` voor state management
 - `shared_preferences` voor de ranglijst en instellingen
 - `confetti` voor het winscherm
+- `google_mobile_ads` voor de advertentie na elk spel (+ UMP-toestemming)
+- `in_app_purchase` voor "zonder advertenties" (product `remove_ads`)
+
+## Advertenties & aankopen
+
+Alles zit in `lib/monetization/`:
+
+- `ad_config.dart` — AdMob ad unit ID's. Zolang een productie-ID leeg is, toont
+  een release-build géén advertenties (debug-builds gebruiken Google's testadvertenties).
+- `monetization.dart` — toestemming (UMP + iOS ATT), het laden/tonen van de
+  interstitial na een spel, en de aankoop/herstel van `remove_ads`.
+
+De advertentie verschijnt wanneer spelers na "Einde spel" op *Opnieuw spelen* of
+*Terug naar start* tikken. Google bepaalt wanneer de advertentie weggeklikt kan worden
+(bij video-advertenties na ca. 5 seconden).
 
 ## Aan de slag
 
@@ -52,7 +68,16 @@ flutter run
 flutter test
 ```
 
-### Release (Android)
+### Release
+
+Elke push naar `main` bouwt automatisch:
+
+- **iOS** → TestFlight (`.github/workflows/ios-release.yml`)
+- **Android** → Google Play, productietrack (`.github/workflows/android-release.yml`).
+  Vereist de secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` en `PLAY_SERVICE_ACCOUNT_JSON`.
+
+Handmatig:
 
 ```bash
 flutter build appbundle --release

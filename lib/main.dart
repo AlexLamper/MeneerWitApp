@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/word_repository.dart';
 import 'game/game_controller.dart';
 import 'models/game_models.dart';
+import 'monetization/monetization.dart';
 import 'screens/game_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/leaderboard_screen.dart';
@@ -31,16 +32,22 @@ Future<void> main() async {
   final appState = await AppState.create();
   final controller = GameController(appState);
   final home = _homeFor(shot, controller);
+  // Screenshot mode renders without ads or store prompts.
+  final monetization =
+      shot != null ? Monetization() : await StoreMonetization.create();
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: appState),
         ChangeNotifierProvider.value(value: controller),
+        ChangeNotifierProvider.value(value: monetization),
       ],
       child: MeneerWitApp(home: home),
     ),
   );
+  // After the first frame: the consent message needs a visible UI.
+  WidgetsBinding.instance.addPostFrameCallback((_) => monetization.init());
 }
 
 /// Puts the app straight into the requested screenshot state, or returns the

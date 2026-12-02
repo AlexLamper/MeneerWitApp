@@ -1,7 +1,8 @@
 # Publiceren — Google Play (Android)
 
-Alles wat je nodig hebt voor de Play Store-inzending. De app verzamelt geen data,
-heeft geen account en geen betalingen, dus de inzending is simpel.
+Alles wat je nodig hebt voor de Play Store-inzending. Sinds versie 1.1.0 toont de
+app na elk spel een advertentie (Google AdMob) en kun je die voor eenmalig €1,99
+uitzetten (in-app aankoop `remove_ads`).
 
 ## App-gegevens
 
@@ -9,8 +10,9 @@ heeft geen account en geen betalingen, dus de inzending is simpel.
 - **Package / applicationId:** `com.meneerwit.app` (permanent — kan na de eerste upload niet meer wijzigen)
 - **Categorie:** Spellen → Bordspellen (of "Woordspellen")
 - **Prijs:** Gratis
-- **Bevat advertenties:** Nee
-- **In-app aankopen:** Nee
+- **Bevat advertenties:** Ja
+- **In-app aankopen:** Ja — "Zonder advertenties", € 1,99, eenmalig (niet-verbruiksartikel)
+  - Product-ID (Play én App Store): `remove_ads`
 
 ## Listing (Nederlands)
 
@@ -27,13 +29,13 @@ heeft geen account en geen betalingen, dus de inzending is simpel.
 > de Undercover heeft een lijkend woord en Mister White kan alsnog winnen door het
 > geheime woord te raden!
 >
-> ✦ 100% gratis, geen advertenties
+> ✦ Gratis te spelen — advertenties uitzetten kan eenmalig voor €1,99
 > 👥 3 tot 10 spelers
 > 🧠 1600+ Nederlandse woorden in 24 categorieën
 > 🎭 Instelbaar aantal Undercovers en Mister Whites
 > 🏆 Lokale ranglijst
 > 🌙 Licht & donker thema
-> 📴 Volledig offline — geen account, geen internet nodig
+> 📴 Speelbaar zonder account — ook offline
 >
 > Perfect voor feestjes, op reis of een avondje met vrienden!
 
@@ -42,26 +44,41 @@ gezelschapsspel, Nederlands, wie is de mol.
 
 ## Data Safety (Gegevensveiligheid-formulier)
 
-- Verzamelt de app gebruikersdata? **Nee.**
-- Deelt de app data met derden? **Nee.**
+De app zelf verzamelt niets, maar de Google Mobile Ads SDK (AdMob) wel:
+
+- Verzamelt of deelt de app gebruikersdata? **Ja** (via de advertentie-SDK).
+- **Apparaat- of andere ID's** (advertentie-ID): verzameld én gedeeld — doel:
+  advertenties of marketing, analyse, fraudepreventie.
+- **Locatie bij benadering** (afgeleid van IP-adres): verzameld — doel: advertenties.
+- **App-activiteit / app-interacties**: verzameld — doel: advertenties, analyse.
+- **Diagnostiek / crashlogs** (van de SDK): verzameld — doel: analyse.
+- Data wordt versleuteld verzonden: **Ja**. Gebruikers kunnen verwijdering aanvragen: via Google.
+- Aankopen gaan via Google Play Billing; de app ontvangt geen betaalgegevens.
 - (Spelersnamen en scores blijven uitsluitend lokaal op het apparaat in `shared_preferences`.)
+
+App Store (App Privacy): "Data Used to Track You": Device ID, Advertising Data;
+"Data Linked to You": geen; "Data Not Linked to You": Coarse Location, Product
+Interaction, Advertising Data, Crash Data. De app vraagt om ATT-toestemming
+(`NSUserTrackingUsageDescription` staat in `Info.plist`).
 
 ## Content rating
 
 PEGI-vragenlijst: party-/woordspel, geen geweld, gokken of aanstootgevende content.
 
-## Privacybeleid (verplicht — host dit op een URL, bijv. meneerwit.com/privacy)
+## Privacybeleid
 
-> **Privacybeleid — Meneer Wit**
->
-> Meneer Wit verzamelt, deelt of verstuurt geen persoonlijke gegevens. De app werkt
-> volledig offline. Spelersnamen en scores die je invoert worden alleen lokaal op je
-> eigen apparaat opgeslagen en verlaten het apparaat nooit. Er zijn geen advertenties,
-> trackers of analytics. Door de ranglijst te wissen verwijder je deze gegevens.
->
-> Vragen? Neem contact op via [jouw e-mailadres].
->
-> Laatst bijgewerkt: mei 2026.
+Gehost op **https://www.meneerwit.com/privacy** (zie de website-repo
+`app/privacy/page.tsx`). Het beschrijft advertenties (AdMob/AdSense), de
+toestemmingsmelding en de aankoop "zonder advertenties".
+
+## AdMob
+
+- `app-ads.txt` staat op https://www.meneerwit.com/app-ads.txt (wordt gegenereerd
+  uit de omgevingsvariabele `ADMOB_PUBLISHER_ID` van de website).
+- Zet in Play Console / App Store Connect de **website** van de ontwikkelaar op
+  `https://www.meneerwit.com`, anders kan AdMob `app-ads.txt` niet vinden.
+- Advertentie-ID's: `lib/monetization/ad_config.dart` (ad units),
+  `AndroidManifest.xml` en `ios/Runner/Info.plist` (app-ID's).
 
 ## Screenshots
 

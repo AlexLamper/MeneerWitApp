@@ -7,8 +7,10 @@ import 'package:provider/provider.dart';
 import '../app_info.dart';
 import '../game/game_controller.dart';
 import '../models/game_models.dart';
+import '../monetization/monetization.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'premium_screen.dart';
 
 class GameScreen extends StatelessWidget {
   const GameScreen({super.key});
@@ -1570,6 +1572,18 @@ Color _winnerColor(Winner w) => switch (w) {
 
 class _GameOverViewState extends State<_GameOverView> {
   late final ConfettiController _confetti;
+  bool _continuing = false;
+
+  /// Shows the after-game ad (unless "zonder advertenties" was bought or no
+  /// ad is available) before the players can continue.
+  Future<void> _continue(void Function() action) async {
+    if (_continuing) return;
+    setState(() => _continuing = true);
+    await context.read<Monetization>().showAfterGameAd();
+    if (!mounted) return;
+    setState(() => _continuing = false);
+    action();
+  }
 
   @override
   void initState() {
@@ -1670,15 +1684,20 @@ class _GameOverViewState extends State<_GameOverView> {
                       icon: Icons.chevron_right,
                       height: 68,
                       fontSize: 20,
-                      onTap: game.nextRound,
+                      onTap: _continuing
+                          ? null
+                          : () => _continue(game.nextRound),
                     ),
                     const SizedBox(height: 16),
                     MwButton(
                       label: 'Terug naar start',
                       variant: MwButtonVariant.secondary,
-                      onTap: () =>
-                          Navigator.of(context).popUntil((r) => r.isFirst),
+                      onTap: _continuing
+                          ? null
+                          : () => _continue(() => Navigator.of(context)
+                              .popUntil((r) => r.isFirst)),
                     ),
+                    const _RemoveAdsLink(),
                   ],
                 ),
               ),
@@ -1711,6 +1730,32 @@ class _GameOverViewState extends State<_GameOverView> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Small "remove ads" upsell under the game-over buttons.
+class _RemoveAdsLink extends StatelessWidget {
+  const _RemoveAdsLink();
+
+  @override
+  Widget build(BuildContext context) {
+    final m = context.watch<Monetization>();
+    if (!m.canPurchase) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextButton(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const PremiumScreen()),
+        ),
+        child: Text(
+          'Geen advertenties meer? Eenmalig ${m.price}',
+          style: MwText.t(12,
+                  weight: MwText.semibold,
+                  color: context.palette.mutedForeground)
+              .copyWith(decoration: TextDecoration.underline),
+        ),
+      ),
     );
   }
 }

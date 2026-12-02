@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:meneer_wit/data/word_repository.dart';
 import 'package:meneer_wit/game/game_controller.dart';
+import 'package:meneer_wit/models/game_models.dart';
+import 'package:meneer_wit/monetization/monetization.dart';
+import 'package:meneer_wit/screens/game_screen.dart';
 import 'package:meneer_wit/screens/home_screen.dart';
 import 'package:meneer_wit/storage/app_storage.dart';
 import 'package:meneer_wit/theme.dart';
@@ -17,10 +20,30 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-Future<void> _pumpApp(WidgetTester tester) async {
+/// Records ad requests and offers the purchase, without touching a store.
+class _FakeMonetization extends Monetization {
+  int adsShown = 0;
+
+  @override
+  bool get canPurchase => !adsRemoved;
+
+  @override
+  Future<void> showAfterGameAd() async {
+    if (!adsRemoved) adsShown++;
+  }
+}
+
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  Monetization? monetization,
+  Widget home = const HomeScreen(),
+  void Function(GameController)? setup,
+}) async {
   SharedPreferences.setMockInitialValues({});
   await tester.runAsync(WordRepository.instance.load);
   final appState = await AppState.create();
+  final controller = GameController(appState);
+  setup?.call(controller);
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -28,11 +51,13 @@ Future<void> _pumpApp(WidgetTester tester) async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: appState),
-        ChangeNotifierProvider(create: (_) => GameController(appState)),
+        ChangeNotifierProvider.value(value: controller),
+        ChangeNotifierProvider<Monetization>.value(
+            value: monetization ?? Monetization()),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),
-        home: const HomeScreen(),
+        home: home,
       ),
     ),
   );
@@ -95,4 +120,52 @@ void main() {
     await _settle(tester);
     expect(find.text('Nog geen scores.'), findsOneWidget);
   });
+
+  testWidgets('home offers removing ads when the store has the product',
+      (tester) async {
+    await _pumpApp(tester, monetization: _FakeMonetization());
+    expect(find.textContaining('Speel zonder advertenties'), findsOneWidget);
+    expect(find.text('Gratis te spelen'), findsOneWidget);
+
+    await tester.tap(find.textContaining('Speel zonder advertenties'));
+    await _settle(tester);
+    expect(find.text('Koop voor €1,99'), findsOneWidget);
+    expect(find.text('Aankoop herstellen'), findsOneWidget);
+  });
+
+  testWidgets('home hides the offer once ads are removed', (tester) async {
+    await _pumpApp(tester,
+        monetization: _FakeMonetization()..setAdsRemoved(true));
+    expect(find.textContaining('Speel zonder advertenties'), findsNothing);
+    expect(find.text('Zonder advertenties'), findsOneWidget);
+  });
+
+  for (final removed in [false, true]) {
+    testWidgets('game over continues ${removed ? 'without' : 'after'} an ad',
+        (tester) async {
+      final m = _FakeMonetization()..setAdsRemoved(removed);
+      await _pumpApp(
+        tester,
+        monetization: m,
+        home: const GameScreen(),
+        setup: (c) {
+          c.startGame(
+            names: ['A', 'B', 'C', 'D'],
+            gameSettings: GameSettings(undercoverCount: 1, useCustomWords: true),
+            custom: const [WordPair('Pizza', 'Pasta')],
+          );
+          c.winner = Winner.burgers;
+          c.phase = GamePhase.gameOver;
+        },
+      );
+      expect(find.text('Opnieuw spelen'), findsOneWidget);
+      expect(find.textContaining('Geen advertenties meer?'),
+          removed ? findsNothing : findsOneWidget);
+
+      await tester.tap(find.text('Opnieuw spelen'));
+      await _settle(tester);
+      expect(m.adsShown, removed ? 0 : 1);
+      expect(find.text('Opnieuw spelen'), findsNothing);
+    });
+  }
 }

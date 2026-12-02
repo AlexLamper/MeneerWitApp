@@ -1,0 +1,125 @@
+name: Android Build & Upload to Google Play
+
+on:
+  # Every push to main builds a signed App Bundle and uploads it to Google
+  # Play. Pushes that only touch docs, store screenshots or iOS/web files are
+  # skipped.
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "store_screenshots/**"
+      - "ios/**"
+      - "web/**"
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Play track: production, beta, alpha or internal"
+        required: false
+        default: "production"
+      build_number:
+        description: "versionCode — MUST be higher than the last uploaded one. Leave blank to pick one automatically."
+        required: false
+        default: ""
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-upload-android:
+    name: Build signed AAB and upload to Google Play
+    runs-on: ubuntu-latest
+
+    # Secrets required (repo Settings → Secrets and variables → Actions):
+    #   ANDROID_KEYSTORE_BASE64     — base64 of the upload keystore (.jks)
+    #   ANDROID_KEYSTORE_PASSWORD   — keystore password
+    #   ANDROID_KEY_ALIAS           — key alias inside the keystore
+    #   ANDROID_KEY_PASSWORD        — key password
+    #   PLAY_SERVICE_ACCOUNT_JSON   — JSON key of a Google Cloud service account
+    #                                 invited in Play Console with release rights
+    env:
+      HAS_SECRETS: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+
+    steps:
+      - name: Check secrets
+        run: |
+          if [ "$HAS_SECRETS" != "true" ]; then
+            echo "::warning::Android signing/Play secrets are not set — skipping the Play upload."
+          fi
+
+      - name: Checkout repository
+        if: env.HAS_SECRETS == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        if: env.HAS_SECRETS == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        if: env.HAS_SECRETS == 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.x"
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        if: env.HAS_SECRETS == 'true'
+        run: flutter pub get
+
+      - name: Run tests
+        if: env.HAS_SECRETS == 'true'
+        run: flutter test
+
+      - name: Configure release signing
+        if: env.HAS_SECRETS == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo -n "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build App Bundle
+        if: env.HAS_SECRETS == 'true'
+        run: |
+          BUILD_NAME="$(grep '^version:' pubspec.yaml | sed 's/version:[[:space:]]*//' | cut -d'+' -f1)"
+          # versionCode: the manual input if given, otherwise the highest of
+          # the pubspec build number and run_number + 16 (16 was the last
+          # versionCode uploaded by hand before this workflow existed).
+          BUILD_NUMBER="${{ github.event.inputs.build_number }}"
+          if [ -z "$BUILD_NUMBER" ]; then
+            PUBSPEC_BUILD="$(grep '^version:' pubspec.yaml | cut -d'+' -f2 | tr -dc '0-9')"
+            RUN_BUILD=$(( ${{ github.run_number }} + 16 ))
+            BUILD_NUMBER=$(( ${PUBSPEC_BUILD:-0} > RUN_BUILD ? ${PUBSPEC_BUILD:-0} : RUN_BUILD ))
+          fi
+          echo "Building $BUILD_NAME ($BUILD_NUMBER)"
+          flutter build appbundle --release \
+            --build-name="$BUILD_NAME" \
+            --build-number="$BUILD_NUMBER"
+
+      - name: Upload to Google Play
+        if: env.HAS_SECRETS == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.meneerwit.app
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: ${{ github.event.inputs.track || 'production' }}
+          status: completed
+
+      - name: Clean up signing files
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties

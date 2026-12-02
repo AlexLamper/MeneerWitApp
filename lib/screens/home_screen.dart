@@ -1,13 +1,16 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../app_info.dart';
+import '../monetization/monetization.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'config_screen.dart';
 import 'explanation_screen.dart';
 import 'leaderboard_screen.dart';
+import 'premium_screen.dart';
 import 'rules_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -16,6 +19,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final m = context.watch<Monetization>();
     return Scaffold(
       body: MwBackground(
         padding: EdgeInsets.zero,
@@ -58,14 +62,20 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Wrap(
+                    Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        InfoPill(text: '100% Gratis', icon: Icons.auto_awesome),
-                        InfoPill(text: '3-10 spelers', icon: Icons.group),
-                        InfoPill(text: 'Geen account', icon: Icons.lock_open),
+                        InfoPill(
+                          text: m.adsRemoved
+                              ? 'Zonder advertenties'
+                              : 'Gratis te spelen',
+                          icon: Icons.auto_awesome,
+                        ),
+                        const InfoPill(text: '3-10 spelers', icon: Icons.group),
+                        const InfoPill(
+                            text: 'Geen account', icon: Icons.lock_open),
                       ],
                     ),
                     const SizedBox(height: 64),
@@ -87,7 +97,27 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          if (m.canPurchase) ...[
+                            const SizedBox(height: 12),
+                            TextButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) => const PremiumScreen()),
+                              ),
+                              child: Text(
+                                'Speel zonder advertenties - eenmalig ${m.price}',
+                                textAlign: TextAlign.center,
+                                style: MwText.t(
+                                  13,
+                                  weight: MwText.semibold,
+                                  color: p.mutedForeground,
+                                ).copyWith(
+                                    decoration: TextDecoration.underline),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                          ] else
+                            const SizedBox(height: 24),
                           Text(
                             'Versie $kAppVersion • Meneer Wit - Door Alex Lamper'
                                 .toUpperCase(),
