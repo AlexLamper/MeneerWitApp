@@ -11,7 +11,8 @@ void main() {
   late AppState appState;
 
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(
+        {'meneerwit_leaderboard_consent': true});
     appState = await AppState.create();
   });
 
@@ -198,5 +199,18 @@ void main() {
     final added = g.addPlayerMidGame('Nieuw');
     expect(added.role, Role.burger);
     expect(added.word, g.wordPair.burger);
+  });
+
+  test('nothing is recorded without leaderboard consent', () {
+    appState.setLeaderboardConsent(false);
+    final g = newGame(4, undercover: 1);
+    g.players[0].role = Role.undercover;
+    for (var i = 1; i < 4; i++) {
+      g.players[i].role = Role.burger;
+    }
+    g.eliminate(g.players[0]);
+    g.resolveAfterElimination();
+    expect(g.winner, Winner.burgers);
+    expect(appState.leaderboard, isEmpty);
   });
 }

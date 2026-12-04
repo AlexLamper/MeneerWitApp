@@ -51,7 +51,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'De gratis Nederlandse versie van Undercover & Mister White - met onbeperkte woorden.',
+                      'De Nederlandse versie van Undercover & Mister White - met onbeperkte woorden.',
                       textAlign: TextAlign.center,
                       style: MwText.t(
                         14,
@@ -69,7 +69,7 @@ class HomeScreen extends StatelessWidget {
                         InfoPill(
                           text: m.adsRemoved
                               ? 'Zonder advertenties'
-                              : 'Gratis te spelen',
+                              : 'Speelt offline',
                           icon: Icons.auto_awesome,
                         ),
                         const InfoPill(text: '3-10 spelers', icon: Icons.group),

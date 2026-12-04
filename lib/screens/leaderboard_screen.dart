@@ -11,7 +11,8 @@ class LeaderboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entries = context.watch<AppState>().leaderboard;
+    final appState = context.watch<AppState>();
+    final entries = appState.leaderboard;
     return Scaffold(
       body: MwBackground(
         // `flex flex-col h-full p-6`
@@ -33,7 +34,12 @@ class LeaderboardScreen extends StatelessWidget {
                 const ThemeToggleCircle(),
               ],
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 16),
+            _ConsentCard(
+              enabled: appState.leaderboardConsent == true,
+              onChanged: appState.setLeaderboardConsent,
+            ),
+            const SizedBox(height: 16),
             Expanded(
               child: entries.isEmpty
                   ? const _Empty()
@@ -60,6 +66,32 @@ class LeaderboardScreen extends StatelessWidget {
       destructive: true,
     );
     if (ok && context.mounted) context.read<AppState>().clearLeaderboard();
+  }
+}
+
+/// Local-only notice plus the switch for keeping scores.
+class _ConsentCard extends StatelessWidget {
+  const _ConsentCard({required this.enabled, required this.onChanged});
+
+  final bool enabled;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Row(
+      children: [
+        Icon(Icons.phone_iphone, size: 18, color: p.mutedForeground),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Scores bijhouden — alleen op dit apparaat, wordt niet gedeeld.',
+            style: MwText.t(13, color: p.mutedForeground),
+          ),
+        ),
+        Switch.adaptive(value: enabled, onChanged: onChanged),
+      ],
+    );
   }
 }
 

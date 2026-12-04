@@ -29,11 +29,11 @@ uitzetten (in-app aankoop `remove_ads`).
 > de Undercover heeft een lijkend woord en Mister White kan alsnog winnen door het
 > geheime woord te raden!
 >
-> ✦ Gratis te spelen — advertenties uitzetten kan eenmalig voor €1,99
+> ✦ Advertenties uitzetten kan met een eenmalige in-app aankoop
 > 👥 3 tot 10 spelers
 > 🧠 1600+ Nederlandse woorden in 24 categorieën
 > 🎭 Instelbaar aantal Undercovers en Mister Whites
-> 🏆 Lokale ranglijst
+> 🏆 Lokale ranglijst (alleen op dit apparaat, alleen met toestemming)
 > 🌙 Licht & donker thema
 > 📴 Speelbaar zonder account — ook offline
 >
@@ -41,6 +41,16 @@ uitzetten (in-app aankoop `remove_ads`).
 
 **Trefwoorden / tags:** undercover, mister white, mr white, woordspel, party game,
 gezelschapsspel, Nederlands, wie is de mol.
+
+## App Store (Apple) — regels uit review (dec 2026)
+
+- **Ondertitel / naam / trefwoorden:** géén prijsverwijzingen ("gratis", "free",
+  "€"). Guideline 2.3.7. Ondertitel: `Undercover & Mister White spel`.
+- **Screenshots:** géén prijs- of "gratis"-teksten (Guideline 2.3.14). De
+  startpagina toont daarom "Speelt offline" i.p.v. "Gratis te spelen".
+- **Ranglijst:** staat alleen lokaal op het apparaat. Vóór het eerste spel
+  vraagt de app toestemming om namen/scores te bewaren; aan/uit-schakelaar op
+  het ranglijstscherm (Guideline 5.1.2).
 
 ## Data Safety (Gegevensveiligheid-formulier)
 

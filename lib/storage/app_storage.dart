@@ -9,6 +9,7 @@ import '../models/leaderboard_entry.dart';
 const _kTheme = 'meneerwit_theme';
 const _kLeaderboard = 'meneerwit_leaderboard';
 const _kLastSettings = 'meneerwit_settings';
+const _kLeaderboardConsent = 'meneerwit_leaderboard_consent';
 
 /// App-wide persisted state: theme + leaderboard + last-used settings.
 class AppState extends ChangeNotifier {
@@ -39,6 +40,16 @@ class AppState extends ChangeNotifier {
   }
 
   // ----- Leaderboard -----
+  /// Whether the players agreed to keep names and scores in the local
+  /// leaderboard. `null` = not asked yet. Nothing is recorded without a yes,
+  /// and the leaderboard never leaves the device.
+  bool? get leaderboardConsent => _prefs.getBool(_kLeaderboardConsent);
+
+  void setLeaderboardConsent(bool value) {
+    _prefs.setBool(_kLeaderboardConsent, value);
+    notifyListeners();
+  }
+
   List<LeaderboardEntry> _leaderboard = [];
   List<LeaderboardEntry> get leaderboard => List.unmodifiable(_leaderboard);
 
@@ -85,6 +96,7 @@ class AppState extends ChangeNotifier {
     required Winner winner,
     required bool misterWhiteGuessWin,
   }) {
+    if (leaderboardConsent != true) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     for (final p in players) {
       final entry = _entryFor(p.name);

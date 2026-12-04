@@ -44,7 +44,8 @@ Future<void> _pumpApp(
   Widget home = const HomeScreen(),
   void Function(GameController)? setup,
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(
+      {'meneerwit_leaderboard_consent': true});
   await tester.runAsync(WordRepository.instance.load);
   final appState = await AppState.create();
   final controller = GameController(appState);
@@ -130,7 +131,7 @@ void main() {
       (tester) async {
     await _pumpApp(tester, monetization: _FakeMonetization());
     expect(find.textContaining('Nooit meer advertenties'), findsOneWidget);
-    expect(find.text('Gratis te spelen'), findsOneWidget);
+    expect(find.text('Speelt offline'), findsOneWidget);
 
     await tester.tap(find.textContaining('Nooit meer advertenties'));
     await _settle(tester);

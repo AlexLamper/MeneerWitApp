@@ -64,7 +64,7 @@ class _ConfigScreenState extends State<ConfigScreen> {
     });
   }
 
-  void _start() {
+  Future<void> _start() async {
     final useCustom =
         _burgerWord.text.trim().isNotEmpty && _underWord.text.trim().isNotEmpty;
     _settings.useCustomWords = useCustom;
@@ -77,7 +77,13 @@ class _ConfigScreenState extends State<ConfigScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
       return;
     }
-    context.read<AppState>().saveSettings(_settings);
+    final appState = context.read<AppState>();
+    if (appState.leaderboardConsent == null) {
+      final ok = await askLeaderboardConsent(context);
+      appState.setLeaderboardConsent(ok);
+      if (!mounted) return;
+    }
+    appState.saveSettings(_settings);
     context.read<GameController>().configureGame(
           count: _count,
           gameSettings: _settings,

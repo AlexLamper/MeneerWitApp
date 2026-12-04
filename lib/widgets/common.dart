@@ -1198,6 +1198,19 @@ Future<bool> showMwConfirm(
   return ok ?? false;
 }
 
+/// Asks whether player names and scores may be kept in the leaderboard.
+/// Shown once, before the first game; changeable on the leaderboard screen.
+Future<bool> askLeaderboardConsent(BuildContext context) => showMwConfirm(
+      context,
+      title: 'Scores bijhouden?',
+      message: 'Mogen we de namen en scores van dit spel bewaren in de '
+          'ranglijst? De ranglijst staat alleen op dit apparaat: er wordt '
+          'niets geüpload of gedeeld. Je kunt dit altijd wijzigen of de '
+          'ranglijst wissen via Ranglijst.',
+      confirmText: 'Ja, bijhouden',
+      cancelText: 'Nee, niet bewaren',
+    );
+
 /// Confirmation shown before abandoning a running game.
 Future<bool> confirmQuitGame(BuildContext context) => showMwConfirm(
       context,

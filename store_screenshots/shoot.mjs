@@ -38,12 +38,12 @@ const SHOTS = [
     shot: 'reveal',
     clicks: {
       appstore: [
-        { fx: 0.5, fy: 0.602, wait: 1200 }, // "Bekijk kaart"
-        { fx: 0.5, fy: 0.468, wait: 1800 }, // flip the card face up
+        { fx: 0.5, fy: 0.652, wait: 1200 }, // "Bekijk kaart"
+        { fx: 0.5, fy: 0.50, wait: 1800 }, // flip the card face up
       ],
       appstore_ipad: [
-        { fx: 0.5, fy: 0.568, wait: 1200 },
-        { fx: 0.5, fy: 0.478, wait: 1800 },
+        { fx: 0.5, fy: 0.601, wait: 1200 },
+        { fx: 0.5, fy: 0.50, wait: 1800 },
       ],
     },
   },

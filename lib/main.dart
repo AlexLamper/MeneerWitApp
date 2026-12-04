@@ -93,6 +93,7 @@ Future<void> _seedLeaderboard() async {
     ['Julia', 8, 1, 8],
   ];
   final prefs = await SharedPreferences.getInstance();
+  await prefs.setBool('meneerwit_leaderboard_consent', true);
   await prefs.setString(
     'meneerwit_leaderboard',
     jsonEncode([
