@@ -1,0 +1,32 @@
+name: iOS Upload App Store Screenshots
+
+# Replaces the App Store screenshots of one version with the files in
+# store_screenshots/appstore (6.5" iPhone) and store_screenshots/appstore_ipad (13" iPad).
+on:
+  push:
+    branches:
+      - store-screenshots
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App Store version (e.g. 1.1.0)"
+        required: true
+        default: "1.1.0"
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pyjwt[crypto]" requests
+      - name: Upload screenshots
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+          APP_ID: "6794354598"
+          VERSION: ${{ github.event.inputs.version || '1.1.0' }}
+        run: python store_screenshots/upload_asc.py
